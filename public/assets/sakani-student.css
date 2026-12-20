@@ -1,0 +1,147 @@
+/* Sakani: property filters, tags, favorites, map, booking requests.
+   Loaded after css/sakani-site.css and reuses its colour variables. */
+
+/* tags on cards and the details page */
+.sk-ptags { display: flex; flex-wrap: wrap; gap: 6px; list-style: none; margin: 2px 0 0; padding: 0; }
+.sk-ptags li {
+    background: #eef1f5; color: var(--sk-ink); border: 1px solid var(--sk-line);
+    border-radius: 4px; padding: 2px 11px;
+    font-size: .82rem; font-weight: 700; line-height: 1.6;
+}
+.sk-ptags li.sk-ptag--alt { background: #fff; color: var(--sk-muted); }
+
+/* availability, over the photo */
+.sk-badge--state { inset-inline-start: auto; inset-inline-end: 12px; }
+.sk-badge--free { background: var(--sk-ok); color: #fff; }
+.sk-badge--taken { background: #3d454f; color: #ffffff; }
+.sk-card.is-unavailable .sk-card-media img { filter: saturate(.55); }
+.sk-card .sk-deposit { display: block; color: var(--sk-muted); font-size: .8rem; font-weight: 600; line-height: 1.5; }
+
+/* favourite heart */
+.sk-card-media { position: relative; }
+.sk-card-media > a { display: block; }
+.sk-fav { position: absolute; bottom: 12px; inset-inline-end: 12px; z-index: 2; margin: 0; }
+.sk-fav button, .sk-fav a {
+    display: grid; place-items: center;
+    width: 40px; height: 40px; border-radius: 50%;
+    border: 1px solid var(--sk-line); background: #fff;
+    color: var(--sk-muted); font-size: 1.05rem;
+    cursor: pointer; text-decoration: none;
+
+}
+.sk-fav button:hover, .sk-fav a:hover { color: var(--sk-danger); }
+.sk-fav .is-fav { color: var(--sk-danger); border-color: #E5B1AC; }
+.sk-fav--wide { position: static; }
+.sk-fav--wide button, .sk-fav--wide a {
+    display: inline-flex; gap: 8px; width: auto; height: auto;
+    min-height: 42px; padding: 8px 18px; border-radius: 6px;
+    font: inherit; font-weight: 700; color: var(--sk-green);
+    border-color: var(--sk-green); box-shadow: none;
+}
+.sk-fav--wide .is-fav { color: var(--sk-danger); border-color: #E5B1AC; background: #FBE9E7; }
+
+/* server-side filters */
+.sk-filters {
+    background: #fff; border: 1px solid var(--sk-line);
+    border-radius: var(--sk-r); padding: 20px; margin: 24px 0 16px;
+}
+.sk-filters-grid {
+    display: grid; gap: 14px; align-items: end;
+    grid-template-columns: 1.6fr 1fr 1fr 1fr 1fr;
+}
+.sk-filters-foot {
+    display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: center;
+    margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--sk-line);
+}
+.sk-filters-foot .sk-filters-actions { margin-inline-start: auto; display: flex; gap: 10px; align-items: center; }
+
+/* pagination */
+.sk-pages { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 28px 0 48px; }
+.sk-pages a, .sk-pages span {
+    display: grid; place-items: center; min-width: 42px; height: 42px;
+    padding: 0 12px; border-radius:8px; font-weight: 700;
+    border: 1px solid var(--sk-line); background: #fff;
+    color: var(--sk-ink); text-decoration: none;
+}
+.sk-pages a:hover { border-color: var(--sk-green); color: var(--sk-green); }
+.sk-pages .is-current { background: var(--sk-green); border-color: var(--sk-green); color: #fff; }
+.sk-pages .is-off { color: var(--sk-muted); background: transparent; }
+
+/* details: unavailable notice, map, booking */
+.sk-notice {
+    background: #eef1f5; border: 1px solid #dde1e7; border-inline-start: 3px solid #5b6470; color: var(--sk-ink);
+    border-radius:8px; padding: 14px 18px; margin: 0 0 20px; font-weight: 700;
+}
+.sk-detail-tags { margin: 0 0 18px; }
+.sk-detail-tags .sk-ptags li { font-size: .9rem; padding: 3px 14px; }
+.sk-map {
+    direction: ltr; height: 340px; border-radius:8px;
+    overflow: hidden; border: 1px solid var(--sk-line);
+    background: #e9ecf0; position: relative; z-index: 0;
+}
+.sk-map--failed { display: grid; place-items: center; height: auto; min-height: 130px; }
+.sk-map-note {
+    direction: rtl; margin: 0; padding: 18px; text-align: center;
+    color: var(--sk-muted); font-weight: 600; font-family: inherit;
+}
+.sk-map-note--over {
+    position: absolute; inset-inline: 12px; bottom: 12px; z-index: 800;
+    background: #fff; border: 1px solid var(--sk-line); border-radius:8px;
+    padding: 8px 14px; font-size: .9rem;
+}
+.sk-map-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; margin-top: 14px; }
+.sk-map-actions p { margin: 0; color: var(--sk-muted); }
+.sk-booking .sk-hint { margin-bottom: 16px; font-size: .94rem; }
+
+/* my requests */
+.sk-requests { display: grid; gap: 16px; margin: 22px 0 48px; }
+.sk-request {
+    display: grid; grid-template-columns: 150px minmax(0, 1fr) auto; gap: 20px;
+    align-items: center; background: #fff;
+    border: 1px solid var(--sk-line); border-radius: var(--sk-r);
+    padding: 16px;
+}
+.sk-request img, .sk-request .sk-noimg {
+    width: 150px; height: 112px; object-fit: cover;
+    border-radius:8px; display: block; background: #e9ecf0;
+}
+.sk-request h3 { margin: 0 0 4px; font-size: 1.08rem; }
+.sk-request h3 a { color: var(--sk-ink); text-decoration: none; }
+.sk-request h3 a:hover { color: var(--sk-green); }
+.sk-request-meta { list-style: none; margin: 8px 0 0; padding: 0; color: var(--sk-muted); font-size: .92rem; }
+.sk-request-meta i { color: var(--sk-muted); width: 20px; }
+.sk-request .sk-request-msg { margin: 8px 0 0; color: var(--sk-muted); font-size: .94rem; }
+.sk-status {
+    display: inline-block; border-radius: 4px; padding: 4px 16px;
+    font-weight: 700; font-size: .9rem; white-space: nowrap;
+    background: #eef1f5; color: var(--sk-ink); border: 1px solid var(--sk-line);
+}
+.sk-status--new { background: #e9f1ec; color: #195238; }
+.sk-status--accepted { background: #e7f3eb; color: var(--sk-ok); }
+.sk-status--rejected { background: #FBE9E7; color: var(--sk-danger); }
+
+@media (max-width: 1100px) {
+    .sk-filters-grid { grid-template-columns: 1fr 1fr 1fr; }
+}
+@media (max-width: 700px) {
+    .sk-filters-grid { grid-template-columns: 1fr 1fr; }
+    .sk-filters-grid .sk-field:first-child { grid-column: 1 / -1; }
+    .sk-filters-foot .sk-filters-actions { margin-inline-start: 0; width: 100%; }
+    .sk-filters-foot .sk-filters-actions .sk-btn { flex: 1; }
+    .sk-map { height: 270px; }
+    .sk-request { grid-template-columns: 1fr; align-items: start; }
+    .sk-request img, .sk-request .sk-noimg { width: 100%; height: 200px; }
+}
+
+/* قاعدة الخط العامة في sakani-site.css (.sk-body *) بتكسب على خط
+   الأيقونات فكانت بتظهر مربعات فاضية. الأيقونات ترجع لخطها. */
+.sk-body .fa-solid, .sk-body .fas,
+.sk-auth .fa-solid, .sk-auth .fas { font-family: "Font Awesome 6 Free"; font-weight: 900; }
+.sk-body .fa-regular, .sk-body .far,
+.sk-auth .fa-regular, .sk-auth .far { font-family: "Font Awesome 6 Free"; font-weight: 400; }
+.sk-body .fa-brands, .sk-body .fab,
+.sk-auth .fa-brands, .sk-auth .fab { font-family: "Font Awesome 6 Brands"; font-weight: 400; }
+
+/* عناوين الكروت الجديدة بنفس لون النص */
+.sk-mate-name a{color:inherit;text-decoration:none}
+.sk-mate-name a:hover{text-decoration:underline}

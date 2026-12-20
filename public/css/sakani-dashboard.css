@@ -1,0 +1,491 @@
+/* ============================================================
+   سكني — لوحة التحكم وحسابات Breeze
+   طبقة تحسين فوق AdminLTE 3 / Bootstrap 4 (الأدمن) وTailwind (الحسابات).
+   تُحمَّل أخيرًا عمدًا. لا تستبدل أي أصل لازم للقائمة أو الجداول أو النوافذ.
+   أبيض ورمادي فاتح #f5f6f8 وأخضر اللوجو الغامق #195238 لون أساسي واحد
+   ============================================================ */
+:root{
+  --sk-primary:#195238; --sk-dark:#123e2b; 
+  --sk-bg:#f5f6f8; --sk-ink:#1c2128; --sk-muted:#5b6470;
+  --sk-line:#dde1e7; --sk-card:#FFFFFF; --sk-soft:#e9f1ec;
+  --sk-danger:#b3261e; --sk-danger-bg:#FBEDEB; --sk-ok-bg:#e7f3eb; --sk-warn-bg:#eef1f5;
+  --sk-radius:8px; --sk-shadow:0 1px 3px rgba(28,33,40,.06);
+  --sk-font:"Cairo","Segoe UI",Tahoma,Arial,sans-serif;
+}
+html{scroll-behavior:smooth}
+body.sakani-admin,body.sakani-auth,body.sakani-app{
+  font-family:var(--sk-font); color:var(--sk-ink); background:var(--sk-bg);
+  text-align:right; line-height:1.65;
+}
+body.sakani-admin h1,body.sakani-admin h2,body.sakani-admin h3,body.sakani-admin h4,
+body.sakani-admin h5,body.sakani-auth h1,body.sakani-auth h2,body.sakani-app h1,body.sakani-app h2{
+  font-family:var(--sk-font); font-weight:700; color:var(--sk-ink); letter-spacing:0;
+}
+a{color:var(--sk-primary)} a:hover{color:var(--sk-dark)}
+:focus-visible{outline:2px solid var(--sk-primary)!important; outline-offset:2px; border-radius:6px}
+::selection{background:rgba(25,82,56,.18)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}html{scroll-behavior:auto}}
+
+/* ---------- قلب AdminLTE إلى RTL (الشريط الجانبي يمينًا) ----------
+   AdminLTE 3.0.0-rc.1 مبني LTR بهوامش فيزيائية؛ نعكسها بنفس نقاط التوقف
+   والقيم (250px / 4.6rem) حتى لا ينكسر الفتح والطيّ على أي عرض. */
+.sakani-admin .main-sidebar{right:0; left:auto}
+.sakani-admin .main-sidebar,.sakani-admin .main-sidebar::before{transition:margin-right .3s ease-in-out,width .3s ease-in-out}
+body.sakani-admin.sidebar-collapse .main-sidebar,body.sakani-admin.sidebar-collapse .main-sidebar::before{margin-left:0; margin-right:-250px}
+@media (min-width:576px){
+  .sakani-admin .content-wrapper,.sakani-admin .main-footer,.sakani-admin .main-header{
+    margin-left:0; margin-right:250px; transition:margin-right .3s ease-in-out}
+  .sakani-admin.sidebar-collapse .content-wrapper,.sakani-admin.sidebar-collapse .main-footer,
+  .sakani-admin.sidebar-collapse .main-header{margin-left:0; margin-right:0}
+}
+@media (min-width:992px){
+  .sakani-admin.sidebar-mini.sidebar-collapse .content-wrapper,
+  .sakani-admin.sidebar-mini.sidebar-collapse .main-footer,
+  .sakani-admin.sidebar-mini.sidebar-collapse .main-header{margin-left:0!important; margin-right:4.6rem!important}
+  .sakani-admin.sidebar-mini.sidebar-collapse .main-sidebar,
+  .sakani-admin.sidebar-mini.sidebar-collapse .main-sidebar::before{margin-left:0; margin-right:0; width:4.6rem}
+  .sakani-admin.sidebar-mini.sidebar-collapse .main-sidebar:hover,
+  .sakani-admin.sidebar-mini.sidebar-collapse .main-sidebar.sidebar-focused{width:250px}
+  .sakani-admin.sidebar-mini.sidebar-collapse .sidebar .user-panel>.info,
+  .sakani-admin.sidebar-mini.sidebar-collapse .nav-sidebar .nav-link p,
+  .sakani-admin.sidebar-mini.sidebar-collapse .brand-text{margin-left:0; margin-right:-10px}
+}
+@media (max-width:767.98px){
+  .sakani-admin .content-wrapper,.sakani-admin .main-footer,.sakani-admin .main-header{margin-left:0; margin-right:0}
+  .sakani-admin .main-sidebar,.sakani-admin .main-sidebar::before{margin-left:0; margin-right:-250px}
+  .sakani-admin.sidebar-open .main-sidebar,.sakani-admin.sidebar-open .main-sidebar::before{margin-left:0; margin-right:0}
+  .sakani-admin.sidebar-open .content-wrapper{transform:none}
+}
+.sakani-admin .control-sidebar{display:none} /* لوحة فارغة من قالب الديمو */
+.sakani-admin .brand-image{float:right; margin-left:8px; margin-right:0}
+.sakani-admin .user-panel .image{padding-left:0; padding-right:.4rem}
+.sakani-admin .close{float:left}
+.sakani-admin .modal-header .close{margin:-1rem auto -1rem -1rem}
+.sakani-admin .alert-dismissible{padding-left:4rem; padding-right:1.25rem}
+.sakani-admin .alert-dismissible .close{right:auto; left:0}
+.sakani-admin .breadcrumb-item+.breadcrumb-item{padding-left:0; padding-right:.5rem}
+.sakani-admin .breadcrumb-item+.breadcrumb-item::before{padding-right:0; padding-left:.5rem; float:right; content:"/"}
+.sakani-admin .float-sm-right{float:none}
+.sakani-admin .card-title{float:none}
+.sakani-admin .card-tools{float:none; margin-right:auto; margin-left:0}
+.sakani-admin .nav-sidebar .nav-link>.right,.sakani-admin .nav-sidebar .nav-link>p>.right{right:auto; left:1rem}
+.sakani-admin .sidebar-form .input-group-append,.sakani-admin .input-group-append{margin-left:0; margin-right:-1px}
+
+/* ---------- الهيكل والتنقّل ---------- */
+.sakani-admin .content-wrapper{background:var(--sk-bg)}
+.sakani-admin .content-wrapper>.content{padding:0 8px 32px}
+.sakani-admin .container-fluid{padding-left:16px; padding-right:16px; max-width:1440px}
+.sakani-admin .main-sidebar{background:#1c2128; box-shadow:none}
+.sakani-admin .brand-link{border-bottom:1px solid rgba(255,255,255,.12); padding:16px; display:flex; align-items:center; gap:10px}
+.sakani-admin .brand-link .brand-image.sk-logo{height:40px; width:auto; object-fit:contain; opacity:1!important; box-shadow:none; max-height:none; margin:0; float:none}
+.sakani-admin .brand-text{color:#fff; font-weight:700!important; font-size:1.25rem}
+.sakani-admin .brand-text small{display:block; font-size:.68rem; font-weight:600; color:#9aa3ad; line-height:1.2}
+.sakani-admin [class*="sidebar-dark"] .user-panel{border-bottom:1px solid rgba(255,255,255,.12)}
+.sakani-admin .user-panel{align-items:center; gap:10px; padding-inline:8px}
+.sk-avatar{width:38px; height:38px; flex:0 0 38px; border-radius:50%; display:grid; place-items:center;
+  background:var(--sk-primary); color:#fff; font-weight:700}
+.sakani-admin .user-panel .info{padding:0; line-height:1.35}
+.sakani-admin .user-panel .info a{color:#fff; font-weight:700}
+.sakani-admin .user-panel .info span{display:block; font-size:.72rem; color:rgba(255,255,255,.62)}
+.sakani-admin .nav-sidebar .nav-item{margin-bottom:4px}
+.sakani-admin .nav-sidebar .nav-link{color:#c7cdd6; border-radius:6px; padding:9px 12px;
+  display:flex; align-items:center; gap:10px; border-inline-start:3px solid transparent}
+.sakani-admin .nav-sidebar .nav-link p{margin:0; display:inline; font-weight:600; font-size:.95rem}
+.sakani-admin .nav-sidebar .nav-icon{width:20px; text-align:center; margin:0; font-size:.95rem; color:rgba(255,255,255,.6)}
+.sakani-admin .nav-sidebar .nav-link:hover{background:rgba(255,255,255,.08); color:#fff}
+.sakani-admin .sidebar-dark-primary .nav-sidebar>.nav-item>.nav-link.active,
+.sakani-admin .nav-sidebar .nav-link.active{background:rgba(255,255,255,.12); color:#fff; border-inline-start-color:var(--sk-primary); box-shadow:none}
+.sakani-admin .nav-sidebar .nav-link.active .nav-icon{color:#fff}
+.sk-nav-label{padding:16px 12px 6px; font-size:.7rem; font-weight:700; letter-spacing:.04em; color:rgba(255,255,255,.45)}
+.sk-logout{padding:8px}
+.sk-logout .btn{background:transparent; border:1px solid rgba(255,255,255,.28); color:#fff; border-radius:8px; padding:9px; font-weight:700; width:100%}
+.sk-logout .btn:hover{background:rgba(179,38,30,.85); border-color:transparent; color:#fff}
+
+.sakani-admin .main-header{background:#fff; border-bottom:1px solid var(--sk-line); padding:8px 16px; gap:8px}
+.sakani-admin .main-header .nav-link{color:var(--sk-ink); font-weight:600; border-radius:8px; padding:8px 10px}
+.sakani-admin .main-header .nav-link:hover{background:var(--sk-soft); color:var(--sk-dark)}
+.sakani-admin .main-header .nav-link.active{color:var(--sk-primary); background:var(--sk-soft)}
+.sk-top-end{margin-inline-start:auto; display:flex; align-items:center; gap:4px}
+.sk-pushmenu{width:40px; height:40px; display:grid!important; place-items:center; border:1px solid var(--sk-line)!important; background:#fff}
+.sakani-admin .content-header{padding:24px 8px 8px}
+.sk-page-head{display:flex; flex-wrap:wrap; align-items:flex-end; justify-content:space-between; gap:8px 16px}
+.sk-page-head h1{font-size:1.4rem; margin:0; line-height:1.3}
+.sakani-admin .breadcrumb{background:none; padding:0; margin:0; font-size:.85rem}
+.sakani-admin .breadcrumb-item.active{color:var(--sk-muted)}
+.sakani-admin .main-footer{background:transparent; border-top:1px solid var(--sk-line); color:var(--sk-muted); font-size:.85rem; padding:16px 24px}
+
+/* ---------- رسائل ---------- */
+.sk-flash{margin:8px 24px 16px; border-radius:8px; border:1px solid; padding:12px 16px; font-weight:600}
+.sakani-admin .alert-success{background:var(--sk-ok-bg); border-color:#c3dccb; color:#1e6b3a}
+.sakani-admin .alert-danger{background:var(--sk-danger-bg); border-color:#EFC6C1; color:#8f1d17}
+.sakani-admin .alert-danger ul{margin:0; padding-inline-start:20px}
+
+/* ---------- كروت الملخص والكروت العامة ---------- */
+.sk-stats{display:grid; grid-template-columns:repeat(3,1fr); gap:16px; margin-bottom:24px}
+.sk-stat{background:var(--sk-card); border:1px solid var(--sk-line); border-radius:var(--sk-radius);
+  padding:18px; display:flex; flex-direction:column; gap:4px}
+.sk-stat .sk-stat-icon{width:40px; height:40px; border-radius:6px; background:#eef1f5; color:var(--sk-muted);
+  display:grid; place-items:center; font-size:1.05rem; margin-bottom:8px}
+.sk-stat strong{font-size:1.7rem; font-weight:700; line-height:1.1; font-variant-numeric:tabular-nums}
+.sk-stat span{color:var(--sk-muted); font-weight:600; font-size:.92rem}
+.sk-stat a{margin-top:12px; font-weight:700; font-size:.88rem; display:inline-flex; gap:6px; align-items:center}
+.sk-quick{background:#fff; border:1px solid var(--sk-line); border-radius:var(--sk-radius); padding:20px}
+body.sakani-admin .sk-quick h2{font-size:1.1rem; margin:0 0 4px}
+.sk-quick p{color:var(--sk-muted); margin:0 0 16px; font-size:.92rem}
+.sk-quick-links{display:flex; flex-wrap:wrap; gap:8px}
+.sk-quick-links a{background:#fff; border:1px solid #cbd1da; color:var(--sk-primary);
+  padding:8px 14px; border-radius:6px; font-weight:700; font-size:.9rem; display:inline-flex; gap:8px; align-items:center}
+.sk-quick-links a:hover{background:#e9f1ec; color:var(--sk-dark); text-decoration:none}
+
+.sakani-admin .card{background:var(--sk-card); border:1px solid var(--sk-line); border-radius:var(--sk-radius);
+  overflow:hidden; margin-bottom:20px}
+.sakani-admin .card-header{background:#fff!important; color:var(--sk-ink)!important; border-bottom:1px solid var(--sk-line);
+  padding:16px 20px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap}
+.sakani-admin .card-header.bg-primary,.sakani-admin .card-header.bg-info,.sakani-admin .card-header.bg-danger{background:#fff!important}
+.sakani-admin .card-title{font-size:1.05rem; font-weight:700; margin:0}
+.sakani-admin .card-body{padding:20px}
+.sk-form-card{max-width:860px; margin-inline:auto}
+
+/* ---------- أزرار ---------- */
+.sakani-admin .btn{border-radius:6px; font-weight:700; font-family:var(--sk-font); padding:8px 18px; border:1px solid transparent; box-shadow:none!important}
+.sakani-admin .btn-sm{padding:5px 12px; font-size:.83rem; border-radius:8px; white-space:nowrap}
+.sakani-admin .btn-primary,.sakani-admin .btn-success{background:var(--sk-primary); border-color:var(--sk-primary); color:#fff}
+.sakani-admin .btn-primary:hover,.sakani-admin .btn-success:hover,
+.sakani-admin .btn-primary:focus,.sakani-admin .btn-success:focus{background:var(--sk-dark); border-color:var(--sk-dark); color:#fff}
+.sakani-admin .btn-info{background:var(--sk-soft); border-color:#c4d8cc; color:var(--sk-dark)}
+.sakani-admin .btn-info:hover{background:#dde9e1; color:var(--sk-dark)}
+.sakani-admin .btn-secondary{background:#fff; border-color:var(--sk-line); color:var(--sk-ink)}
+.sakani-admin .btn-secondary:hover{background:var(--sk-bg); color:var(--sk-ink)}
+.sakani-admin .btn-danger{background:var(--sk-danger-bg); border-color:#EFC6C1; color:var(--sk-danger)}
+.sakani-admin .btn-danger:hover{background:var(--sk-danger); border-color:var(--sk-danger); color:#fff}
+.sakani-admin .modal-footer .btn-danger{background:var(--sk-danger); color:#fff}
+.btn[disabled],button[disabled]{opacity:.6; cursor:not-allowed}
+.is-submitting{position:relative; pointer-events:none}
+.sk-actions{display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-top:8px; border-top:1px solid var(--sk-line); margin-top:8px}
+.sk-row-actions{display:flex; gap:6px; flex-wrap:wrap; align-items:center}
+
+/* ---------- جداول ---------- */
+.sk-table-tools{display:flex; flex-wrap:wrap; gap:8px 16px; align-items:center; justify-content:space-between; margin-bottom:12px}
+.sk-search{position:relative; flex:1 1 260px; max-width:380px}
+.sk-search label{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0)}
+.sk-search input{width:100%; height:42px; border:1px solid var(--sk-line); border-radius:8px; padding:8px 40px 8px 12px;
+  font-family:var(--sk-font); background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' viewBox='0 0 24 24' fill='none' stroke='%235b6470' stroke-width='2.4'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-3.5-3.5'/%3E%3C/svg%3E") no-repeat right 12px center}
+.sk-search input:focus{border-color:var(--sk-primary); outline:3px solid rgba(25,82,56,.15)}
+.sk-count{color:var(--sk-muted); font-size:.85rem; font-weight:600}
+.sakani-table-wrap{overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid var(--sk-line); border-radius:8px}
+.sakani-table-wrap:focus-visible{outline-offset:0}
+.sakani-admin .table{margin:0; min-width:640px; color:var(--sk-ink)}
+.sakani-admin .table-bordered,.sakani-admin .table-bordered td,.sakani-admin .table-bordered th{border:0}
+.sakani-admin .table thead th{background:#eef1f5; color:var(--sk-ink); font-weight:700; font-size:.85rem;
+  padding:12px 14px; border-bottom:1px solid #dde1e7; white-space:nowrap; vertical-align:middle; text-align:right}
+.sakani-admin .table td{padding:12px 14px; border-top:1px solid #e6e9ee; vertical-align:middle; font-size:.93rem}
+.sakani-admin .table-hover tbody tr:hover{background:#f5f6f8}
+.sakani-admin .table img{width:64px!important; height:48px; object-fit:cover; border-radius:8px; border:1px solid var(--sk-line); margin:2px!important}
+.sk-empty td,.sk-no-results td{text-align:center!important; padding:40px 16px!important; color:var(--sk-muted); font-weight:600; background:#f5f6f8}
+.sk-msg{min-width:180px; max-width:320px; white-space:normal; overflow-wrap:anywhere}
+.sk-ltr{direction:ltr; unicode-bidi:embed; text-align:right; display:inline-block}
+.sk-badge{display:inline-flex; align-items:center; gap:6px; padding:3px 12px; border-radius:4px; font-size:.78rem; font-weight:700; white-space:nowrap}
+.sk-badge::before{content:""; width:7px; height:7px; border-radius:50%; background:currentColor}
+.sk-badge--admin{background:#1c2128; color:#fff}
+.sk-badge--user{background:var(--sk-soft); color:var(--sk-dark)}
+.sk-badge--editor{background:var(--sk-warn-bg); color:#5b6470}
+.sk-badge--pending{background:var(--sk-warn-bg); color:#5b6470}
+.sk-badge--replied{background:var(--sk-ok-bg); color:#1e6b3a}
+.sakani-admin .pagination{margin:16px 0 0; flex-wrap:wrap; gap:4px}
+.sakani-admin .page-link{color:var(--sk-primary); border:1px solid var(--sk-line); border-radius:8px!important; margin:0; font-weight:700}
+.sakani-admin .page-item.active .page-link{background:var(--sk-primary); border-color:var(--sk-primary)}
+.sakani-admin .page-item.disabled .page-link{color:#9aa3ad}
+
+/* ---------- نماذج ---------- */
+.sakani-admin .form-group,.sakani-admin .mb-3{margin-bottom:16px}
+.sakani-admin label{font-weight:700; font-size:.92rem; margin-bottom:6px}
+.sk-req{color:var(--sk-danger); font-weight:700}
+.sakani-admin .form-control{height:46px; border:1px solid #cbd1da; border-radius:8px; padding:8px 14px;
+  font-family:var(--sk-font); color:var(--sk-ink); background:#fff; box-shadow:none}
+.sakani-admin textarea.form-control{height:auto; min-height:110px; resize:vertical}
+.sakani-admin select[multiple].form-control{height:auto; min-height:120px}
+.sakani-admin .form-control:focus{border-color:var(--sk-primary); box-shadow:0 0 0 3px rgba(25,82,56,.15)}
+.sakani-admin .form-control.is-invalid{border-color:var(--sk-danger); background-image:none; padding-left:14px}
+.sakani-admin .invalid-feedback{color:var(--sk-danger); font-weight:700; font-size:.83rem; margin-top:6px}
+.sakani-admin input[type="email"],.sakani-admin input[type="tel"],.sakani-admin input[type="number"]{direction:ltr; text-align:right}
+.sakani-admin input[type="file"].form-control{height:auto; padding:12px 14px; border-style:dashed; background:#f5f6f8; cursor:pointer}
+.sk-hint{display:block; color:var(--sk-muted); font-size:.8rem; margin-top:6px}
+.sk-fieldset{border:0; padding:0; margin:0 0 8px}
+.sk-fieldset legend{font-size:.95rem; font-weight:700; color:var(--sk-dark); padding:16px 0 10px; margin:0; border-top:1px solid var(--sk-line); width:100%}
+.sk-fieldset:first-of-type legend{border-top:0; padding-top:0}
+.sk-grid-2{display:grid; grid-template-columns:1fr 1fr; gap:0 16px}
+.sk-previews{display:flex; flex-wrap:wrap; gap:8px; margin-top:10px}
+.sk-previews figure{margin:0; width:96px}
+.sk-previews img{width:96px; height:72px; object-fit:cover; border-radius:8px; border:1px solid var(--sk-line); display:block}
+.sk-previews figcaption{font-size:.68rem; color:var(--sk-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:3px}
+.sk-current-images{display:flex; flex-wrap:wrap; gap:12px}
+.sk-current-images figure{margin:0; width:140px; border:1px solid var(--sk-line); border-radius:8px; padding:8px; background:#f5f6f8}
+.sk-current-images img{width:100%; height:92px; object-fit:cover; border-radius:8px; display:block; margin-bottom:8px}
+.sk-current-images .btn{width:100%}
+.sakani-admin .select2-container{width:100%!important}
+.sakani-admin .select2-container--default .select2-selection--multiple{border:1px solid #cbd1da; border-radius:8px; min-height:46px; padding:4px 8px}
+.sakani-admin .select2-container--default .select2-selection--multiple .select2-selection__choice{
+  background:var(--sk-soft); border:1px solid #c4d8cc; color:var(--sk-dark); border-radius:4px; padding:2px 10px; font-weight:700}
+.sakani-admin .select2-container--default.select2-container--focus .select2-selection--multiple{border-color:var(--sk-primary)}
+
+/* كلمة السر: إظهار/إخفاء (يضيفها sakani-dashboard.js) */
+.sakani-password{position:relative}
+.sakani-password input{padding-inline-end:76px!important; width:100%}
+.sk-pass-toggle{position:absolute; inset-inline-end:6px; top:50%; transform:translateY(-50%); border:0; background:var(--sk-soft);
+  color:var(--sk-dark); font-family:var(--sk-font); font-weight:700; font-size:.78rem; padding:5px 12px; border-radius:8px; cursor:pointer; z-index:2}
+.sk-pass-toggle:hover{background:#dde9e1}
+
+/* نوافذ التأكيد */
+.sakani-admin .modal-content{border:0; border-radius:8px; overflow:hidden; box-shadow:0 8px 28px rgba(28,33,40,.2)}
+.sakani-admin .modal-header{background:#fff!important; color:var(--sk-ink)!important; border-bottom:1px solid var(--sk-line); padding:16px 20px}
+.sakani-admin .modal-title{font-weight:700; font-size:1rem}
+.sakani-admin .modal-body{padding:20px; line-height:1.8}
+.sakani-admin .modal-footer{border-top:1px solid var(--sk-line); padding:14px 20px; gap:8px}
+.sakani-admin .modal-footer>*{margin:0}
+
+/* ---------- حسابات Breeze (دخول/تسجيل/استعادة/حساب) ---------- */
+.sk-auth-shell{min-height:100vh; display:grid; grid-template-columns:minmax(320px,5fr) 7fr}
+.sk-auth-side{background:#fff; border-inline-end:1px solid var(--sk-line);
+  padding:36px 32px; display:flex; flex-direction:column; justify-content:space-between; gap:28px}
+.sk-brand{display:inline-flex; align-items:center; gap:12px; color:var(--sk-ink); font-weight:700; font-size:1.3rem}
+.sk-brand:hover{color:var(--sk-ink); text-decoration:none}
+.sk-brand img.sk-logo{height:50px; width:auto; object-fit:contain}
+.sk-brand-sub{font-size:.8rem; font-weight:600; color:var(--sk-muted); line-height:1.3}
+.sk-brand small{display:block; font-size:.72rem; color:var(--sk-muted); font-weight:600}
+.sk-auth-side h2{font-size:1.35rem; line-height:1.5; margin:0 0 10px}
+.sk-auth-side p{color:var(--sk-muted); margin:0; max-width:36ch}
+.sk-auth-main{display:flex; align-items:center; justify-content:center; padding:40px 20px}
+.sk-auth-card{width:100%; max-width:440px; background:#fff; border:1px solid var(--sk-line);
+  border-radius:8px; padding:30px 28px}
+.sk-auth-card h1{font-size:1.4rem; margin:0 0 6px}
+.sk-auth-sub{color:var(--sk-muted); font-size:.93rem; margin:0 0 24px}
+.sk-auth-back{display:inline-flex; gap:6px; align-items:center; font-weight:700; font-size:.88rem; margin-top:20px}
+body.sakani-auth label,body.sakani-app label{font-family:var(--sk-font); font-weight:700; color:var(--sk-ink); font-size:.92rem}
+body.sakani-auth input:not([type="checkbox"]):not([type="hidden"]),
+body.sakani-app input:not([type="checkbox"]):not([type="hidden"]){
+  height:48px; border:1px solid #cbd1da; border-radius:8px; padding:8px 14px; font-family:var(--sk-font);
+  color:var(--sk-ink); background:#fff; box-shadow:none; width:100%}
+body.sakani-auth input:focus,body.sakani-app input:focus{border-color:var(--sk-primary); box-shadow:0 0 0 3px rgba(25,82,56,.15); outline:none}
+body.sakani-auth input[type="email"],body.sakani-app input[type="email"]{direction:ltr; text-align:right}
+body.sakani-auth input[type="checkbox"]{accent-color:var(--sk-primary); width:18px; height:18px}
+.sk-submit,body.sakani-auth button[type="submit"].bg-gray-800,body.sakani-app button[type="submit"].bg-gray-800{
+  background:var(--sk-primary)!important; color:#fff!important; border-radius:8px; font-family:var(--sk-font);
+  font-weight:700; font-size:.95rem; letter-spacing:0; text-transform:none; padding:12px 24px; justify-content:center}
+.sk-submit:hover,body.sakani-auth button[type="submit"].bg-gray-800:hover,body.sakani-app button[type="submit"].bg-gray-800:hover{background:var(--sk-dark)!important}
+.sk-submit--block{width:100%}
+body.sakani-auth button.bg-red-600,body.sakani-app button.bg-red-600{background:var(--sk-danger)!important; border-radius:8px;
+  font-family:var(--sk-font); font-weight:700; font-size:.9rem; letter-spacing:0; text-transform:none; padding:11px 20px}
+body.sakani-app button.bg-white{border-radius:8px; font-family:var(--sk-font); font-weight:700; font-size:.9rem; letter-spacing:0; text-transform:none}
+.sk-status{background:var(--sk-ok-bg); border:1px solid #c3dccb; color:#1e6b3a; border-radius:8px; padding:10px 14px; font-weight:700; font-size:.9rem}
+body.sakani-auth .text-red-600,body.sakani-app .text-red-600{color:var(--sk-danger); font-weight:700; font-size:.85rem}
+.sk-auth-row{display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-top:20px}
+.sk-auth-row a{font-weight:700; font-size:.9rem; color:var(--sk-primary)}
+.sk-app-nav{background:#fff; border-bottom:1px solid var(--sk-line)}
+.sk-profile-card{background:#fff; border:1px solid var(--sk-line); border-radius:var(--sk-radius); padding:24px}
+.sk-profile-card--danger{border-color:#EFC6C1}
+.sk-saved{color:#1e6b3a; font-weight:700; font-size:.9rem}
+
+/* ---------- تجاوب ---------- */
+@media (max-width:1199.98px){.sk-stats{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:1024px){.sk-auth-shell{grid-template-columns:minmax(280px,4fr) 6fr}.sk-auth-side{padding:36px 28px}}
+@media (max-width:767.98px){
+  .sk-stats{grid-template-columns:1fr 1fr; gap:12px}
+  .sk-grid-2{grid-template-columns:1fr}
+  .sakani-admin .card-body{padding:16px}
+  .sakani-admin .content-header{padding:16px 4px 4px}
+  .sk-page-head h1{font-size:1.3rem}
+  .sk-flash{margin:8px 16px 12px}
+  .sk-auth-shell{grid-template-columns:1fr}
+  .sk-auth-side{padding:24px 20px; gap:16px}
+  .sk-auth-side h2{font-size:1.25rem; margin-bottom:4px}
+  .sk-auth-side p{font-size:.9rem}
+  .sk-auth-main{padding:20px 14px 36px; align-items:flex-start}
+  .sk-auth-card{padding:26px 20px; border-radius:8px}
+  .sk-search{max-width:none}
+}
+@media (max-width:420px){
+  .sk-stats{grid-template-columns:1fr}
+  .sakani-admin .main-header{padding:8px 10px}
+  .sk-top-name{display:none}
+  .sakani-admin .table{min-width:560px}
+  .sk-actions .btn{flex:1}
+  .sk-current-images figure{width:calc(50% - 6px)}
+}
+.sakani-admin .form-control-sm{height:36px; padding:4px 10px; font-size:.88rem; min-width:132px}
+.sakani-admin td .btn-sm{margin-top:6px}
+.sakani-admin td form{display:inline-block; vertical-align:top}
+
+/* ---------- حقول الشقة الجديدة والخريطة ---------- */
+.sk-check{display:flex; gap:12px; align-items:flex-start; height:100%; margin:0; cursor:pointer;
+  border:1px solid #cbd1da; border-radius:8px; padding:14px 16px; background:#f5f6f8}
+.sk-check:hover{border-color:#c4d8cc}
+.sk-check input{width:20px; height:20px; margin-top:2px; flex:0 0 auto; accent-color:var(--sk-primary); cursor:pointer}
+.sk-check strong{display:block; font-size:.95rem; color:var(--sk-ink)}
+.sk-check small{display:block; color:var(--sk-muted); font-size:.8rem; font-weight:400; margin-top:2px}
+.sk-check:has(input:checked){border-color:var(--sk-primary); background:var(--sk-soft)}
+.sk-map-help{color:var(--sk-muted); font-size:.88rem; margin:0 0 10px}
+/* الخريطة نفسها من الشمال لليمين دايمًا، وإلا العلامة وأزرار التكبير تتقلب */
+.sk-map{height:380px; border:1px solid #cbd1da; border-radius:8px; overflow:hidden;
+  direction:ltr; z-index:0; background:var(--sk-soft); font-family:var(--sk-font)}
+.sk-map[hidden]{display:none}
+.sk-map-fallback,.sk-map-note{margin:0; padding:18px; border:1px dashed #cbd1da; border-radius:8px;
+  background:#f5f6f8; color:var(--sk-muted); font-weight:600; font-size:.9rem; direction:rtl; text-align:right}
+.sk-delete-image{display:flex; gap:8px; align-items:center; margin:0; font-size:.82rem; cursor:pointer}
+.sk-delete-image input{width:17px; height:17px; accent-color:var(--sk-danger); cursor:pointer}
+
+/* ---------- حالات الإتاحة والطلبات ---------- */
+.sk-badge--available,.sk-badge--accepted{background:var(--sk-ok-bg); color:#1e6b3a}
+.sk-badge--unavailable{background:#e9ecf0; color:#5b6470}
+.sk-badge--new{background:#e9f1ec; color:#195238}
+.sk-badge--contacted{background:var(--sk-soft); color:var(--sk-dark)}
+.sk-badge--rejected{background:var(--sk-danger-bg); color:var(--sk-danger)}
+.sk-cell-sub{display:block; color:var(--sk-muted); font-size:.78rem; font-weight:600; margin-top:2px}
+.sk-property-cell{display:flex; gap:12px; align-items:center; min-width:220px}
+.sk-property-cell img{flex:0 0 auto}
+.sk-property-cell strong{display:block}
+.sk-property-cell small{display:block; color:var(--sk-muted); font-size:.78rem; font-weight:600}
+.sk-property-cell__none{flex:0 0 auto; width:64px; height:48px; border-radius:8px; display:grid; place-items:center;
+  background:var(--sk-soft); color:var(--sk-primary); border:1px solid var(--sk-line)}
+.sk-nav-count{display:inline-grid; place-items:center; min-width:22px; height:22px; padding:0 6px; margin-inline-start:6px;
+  border-radius:10px; background:var(--sk-danger); color:#fff; font-size:.72rem; font-weight:700; vertical-align:middle}
+.sk-filter{display:flex; flex-wrap:wrap; gap:8px; margin-bottom:16px}
+.sk-filter a{padding:7px 14px; border-radius:6px; border:1px solid var(--sk-line); border-radius:4px; background:#fff;
+  color:var(--sk-ink); font-weight:700; font-size:.88rem}
+.sk-filter a:hover{border-color:#c4d8cc; text-decoration:none; color:var(--sk-dark)}
+.sk-filter a.is-active{background:var(--sk-primary); border-color:var(--sk-primary); color:#fff}
+
+/* ---------- صفحة المالك: شريط واحد، من غير لوحة تحكم ---------- */
+.sakani-owner{min-height:100vh}
+.sk-owner-bar{background:#fff; border-bottom:1px solid var(--sk-line)}
+.sk-owner-bar__in{max-width:1080px; margin:0 auto; padding:14px 20px; display:flex; flex-wrap:wrap;
+  gap:12px 24px; align-items:center}
+.sk-owner-brand{display:inline-flex; align-items:center; gap:10px; color:var(--sk-ink); font-weight:700; font-size:1.2rem}
+.sk-owner-brand:hover{color:var(--sk-ink); text-decoration:none}
+.sk-owner-brand img.sk-logo{height:44px; width:auto; object-fit:contain}
+.sk-owner-brand small{display:block; font-size:.68rem; color:var(--sk-muted); font-weight:600}
+.sk-owner-nav{display:flex; flex-wrap:wrap; gap:4px; margin-inline-start:auto}
+.sk-owner-nav a{color:var(--sk-ink); font-weight:600; font-size:.92rem; padding:8px 12px; border-radius:6px}
+.sk-owner-nav a:hover{background:#eef1f5; text-decoration:none}
+.sk-owner-nav a.is-active{background:#e9f1ec; color:var(--sk-dark)}
+.sk-owner-account{display:flex; gap:10px; align-items:center}
+.sk-owner-account__name{font-weight:700; font-size:.9rem}
+.sk-owner-main{max-width:1080px; margin:0 auto; padding:32px 20px 56px}
+.sk-owner-main .sk-flash{margin:0 0 20px}
+.sk-owner-head{display:flex; flex-wrap:wrap; gap:16px; align-items:flex-start; justify-content:space-between; margin-bottom:22px}
+.sk-owner-head h1{font-size:1.55rem; margin:0 0 6px}
+.sk-owner-head p{color:var(--sk-muted); margin:0; max-width:62ch; font-size:.95rem}
+.sk-owner-cards{display:grid; grid-template-columns:repeat(auto-fill,minmax(300px,1fr)); gap:18px}
+.sk-owner-card{background:#fff; border:1px solid var(--sk-line); border-radius:8px; overflow:hidden}
+.sk-owner-card__img{width:100%; height:180px; object-fit:cover; display:block; background:var(--sk-soft)}
+.sk-owner-card__img--none{display:grid; place-items:center; color:var(--sk-primary); font-size:2.2rem}
+.sk-owner-card__body{padding:18px}
+.sk-owner-card__top{display:flex; gap:10px; align-items:flex-start; justify-content:space-between}
+.sk-owner-card__top h2{font-size:1.05rem; margin:0; line-height:1.5}
+.sk-owner-card__place{color:var(--sk-muted); font-size:.88rem; margin:8px 0 2px}
+.sk-owner-card__facts{color:var(--sk-muted); font-size:.85rem; font-weight:600; margin:0}
+.sk-owner-card__price{font-size:1.15rem; font-weight:700; color:var(--sk-primary); margin:12px 0 0}
+.sk-owner-card__price small{font-size:.78rem; color:var(--sk-muted); font-weight:600}
+.sk-owner-card__requests{margin:6px 0 0; font-size:.88rem; font-weight:700}
+.sk-owner-card__actions{display:flex; gap:8px; margin-top:16px; padding-top:14px; border-top:1px solid var(--sk-line)}
+.sk-owner-card__actions .btn-primary{flex:1}
+.sk-owner-empty{text-align:center; background:#fff; border:1px dashed #cbd1da; border-radius:8px; padding:52px 24px}
+.sk-owner-empty i{font-size:1.8rem; color:#9aa3ad}
+.sk-owner-empty h2{font-size:1.15rem; margin:14px 0 6px}
+.sk-owner-empty p{color:var(--sk-muted); margin:0 auto 20px; max-width:46ch}
+
+/* طلب حجز عند المالك: بطاقة، مش جدول، عشان تتقرا على الموبايل */
+.sk-request{display:flex; gap:24px; background:#fff; border:1px solid var(--sk-line); border-radius:8px;
+  padding:18px 20px; margin-bottom:14px}
+.sk-request__main{flex:1; min-width:0}
+.sk-request__top{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+.sk-request__top h2{font-size:1.05rem; margin:0}
+.sk-request__property{margin:8px 0 0; font-size:.93rem}
+.sk-request__property small{display:block; color:var(--sk-muted); font-weight:600}
+.sk-request__facts{display:flex; flex-wrap:wrap; gap:8px 32px; margin:14px 0 0}
+.sk-request__facts dt{color:var(--sk-muted); font-size:.78rem; font-weight:700}
+.sk-request__facts dd{margin:0; font-weight:700; font-size:.92rem}
+.sk-request__message{margin:14px 0 0; padding:12px 16px; background:#f5f6f8; border:1px solid var(--sk-line);
+  border-radius:8px; font-size:.92rem; overflow-wrap:anywhere}
+.sk-request__side{flex:0 0 200px; display:flex; flex-direction:column; gap:14px}
+.sk-request__call{width:100%; font-weight:700}
+.sk-request__side label{font-size:.85rem}
+.sk-request__side .btn-secondary{width:100%; margin-top:8px}
+
+@media (max-width:767.98px){
+  .sk-map{height:300px}
+  .sk-owner-bar__in{padding:12px 16px}
+  .sk-owner-nav{margin-inline-start:0; order:3; width:100%}
+  .sk-owner-nav a{padding:8px 10px; font-size:.88rem}
+  .sk-owner-account{margin-inline-start:auto}
+  .sk-owner-main{padding:24px 14px 44px}
+  .sk-owner-head h1{font-size:1.3rem}
+  .sk-request{flex-direction:column; gap:16px; padding:18px}
+  .sk-request__side{flex:none}
+}
+@media (max-width:420px){
+  .sk-owner-cards{grid-template-columns:1fr}
+  .sk-owner-account__name{display:none}
+}
+
+/* صورة المستخدم، أو أول حرف من اسمه */
+.sk-user-avatar{border-radius:50%; object-fit:cover; flex:none; display:inline-block; vertical-align:middle; background:#e9f1ec}
+.sk-user-avatar--initial{display:inline-grid; place-items:center; background:var(--sk-primary); color:#fff; font-weight:700; line-height:1}
+.sk-person{display:flex; align-items:center; gap:10px}
+/* صور الجداول مقاسها ثابت للشقق، وصورة الطالب أصغر ومربعة */
+.sakani-admin .table img.sk-user-avatar{width:34px!important; height:34px; border:0; margin:0!important}
+.sk-avatar-row{display:flex; gap:20px; align-items:flex-start; margin-top:18px; flex-wrap:wrap}
+.sk-avatar-row input[type="file"]{height:auto; padding:10px 12px; border:1px solid #cbd1da; border-radius:6px; background:#fff; width:100%; max-width:360px}
+.sk-avatar-remove{background:#fff; border:1px solid #efc6c1; color:var(--sk-danger); border-radius:6px;
+  font-family:var(--sk-font); font-weight:700; font-size:.88rem; padding:8px 16px; cursor:pointer}
+.sk-avatar-remove:hover{background:var(--sk-danger-bg)}
+/* قوالب Breeze جاية بحلقات وحدود بنفسجية، وبترجع هنا لأخضر الموقع */
+body.sakani-app a[class*="border-indigo"],body.sakani-auth a[class*="border-indigo"]{border-color:var(--sk-primary)}
+body.sakani-app input:focus,body.sakani-auth input:focus,body.sakani-app button:focus,body.sakani-auth button:focus{--tw-ring-color:rgba(25,82,56,.35)}
+
+/* النهاردة: قائمة شغل الأدمن في أول اللوحة */
+.sk-today{background:#fff;border:1px solid var(--sk-line);border-radius:var(--sk-radius);margin-bottom:24px;overflow:hidden}
+.sk-today__head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:16px 20px;border-bottom:1px solid var(--sk-line)}
+body.sakani-admin .sk-today__head h2{font-size:1.1rem;margin:0}
+.sk-today__date{color:var(--sk-muted);font-size:.85rem;font-weight:600}
+.sk-today__clean{display:flex;gap:10px;align-items:flex-start;margin:0;padding:20px;color:var(--sk-muted);font-weight:600}
+.sk-today__clean i{color:var(--sk-primary);margin-top:5px}
+.sk-today__list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr}
+.sk-today__list li{border-top:1px solid #e6e9ee}
+.sk-today__list li:nth-child(-n+2){border-top:0}
+.sk-today__list li:nth-child(odd){border-inline-end:1px solid #e6e9ee}
+.sk-today__list a{display:flex;align-items:center;gap:14px;padding:14px 20px;color:var(--sk-ink);text-decoration:none;height:100%}
+.sk-today__list a:hover{background:#f5f6f8;color:var(--sk-ink);text-decoration:none}
+.sk-today__icon{width:38px;height:38px;flex:0 0 38px;border-radius:6px;background:#e9f1ec;color:var(--sk-primary);display:grid;place-items:center;font-size:.95rem}
+.sk-today__count{font-size:1.45rem;font-weight:700;line-height:1;min-width:34px;text-align:center;font-variant-numeric:tabular-nums}
+.sk-today__text{flex:1;min-width:0;line-height:1.45}
+.sk-today__text b{display:block;font-size:.95rem}
+.sk-today__text small{color:var(--sk-muted);font-size:.82rem;font-weight:600}
+.sk-today__go{color:#9aa3ad;font-size:.8rem}
+@media (max-width:900px){
+  .sk-today__list{grid-template-columns:1fr}
+  .sk-today__list li:nth-child(-n+2){border-top:1px solid #e6e9ee}
+  .sk-today__list li:first-child{border-top:0}
+  .sk-today__list li:nth-child(odd){border-inline-end:0}
+}
+
+/* البلاغات والمراجعة */
+.sk-filter-links{display:flex;flex-wrap:wrap;gap:6px}
+.sk-filter-links a{border:1px solid var(--sk-line);background:#fff;color:var(--sk-ink);border-radius:6px;padding:5px 12px;font-size:.85rem;font-weight:700;text-decoration:none}
+.sk-filter-links a:hover{background:#f5f6f8;text-decoration:none}
+.sk-filter-links a.active{background:var(--sk-primary);border-color:var(--sk-primary);color:#fff}
+.sk-mod{display:flex;gap:20px;align-items:flex-start;padding:16px 0;border-top:1px solid #e6e9ee}
+.sk-mod:first-of-type{border-top:0}
+.sk-mod__main{flex:1;min-width:0}
+.sk-mod__top{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 8px}
+.sk-mod__date{color:var(--sk-muted);font-size:.8rem;font-weight:600}
+body.sakani-admin .sk-mod h4{font-size:1rem;margin:0 0 4px;line-height:1.6;overflow-wrap:anywhere}
+.sk-mod__reason{margin:0;font-weight:700;font-size:.92rem;color:var(--sk-dark)}
+.sk-mod__details{margin:8px 0 0;padding:10px 14px;background:#f5f6f8;border:1px solid var(--sk-line);border-radius:8px;font-size:.92rem;overflow-wrap:anywhere}
+.sk-mod__actions{display:flex;flex-direction:column;gap:8px;flex:0 0 auto}
+.sk-mod__actions .btn{width:100%}
+.sk-mod-empty{margin:0;padding:24px 16px;text-align:center;color:var(--sk-muted);font-weight:600;background:#f5f6f8;border-radius:8px}
+@media (max-width:767.98px){
+  .sk-mod{flex-direction:column;gap:12px}
+  .sk-mod__actions{flex-direction:row;flex-wrap:wrap}
+  .sk-mod__actions .btn{width:auto}
+}
